@@ -560,7 +560,7 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
               <tr>
                 <th
                   style={{
-                    width: '17%',
+                    width: '32%',
                     padding: isCompact ? '2.5px 4px' : '4px 6px',
                     fontWeight: 700,
                     textAlign: 'center',
@@ -571,7 +571,7 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
                 </th>
                 <th
                   style={{
-                    width: '83%',
+                    width: '68%',
                     padding: isCompact ? '2.5px 4px' : '4px 6px',
                     fontWeight: 700,
                     textAlign: 'center',
@@ -589,11 +589,11 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
                   <tr key={key}>
                     <td
                       style={{
-                        width: '17%',
+                        width: '32%',
                         padding: isCompact ? '3px 5px' : '5px 7px',
                         fontWeight: 600,
                         verticalAlign: 'middle',
-                        fontSize: isCompact ? '8px' : '9.2px',
+                        fontSize: isCompact ? '8.5px' : '9.5px',
                         lineHeight: '1.2',
                       }}
                     >
@@ -601,14 +601,19 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
                     </td>
                     <td
                       style={{
-                        width: '83%',
+                        width: '68%',
                         padding: isCompact ? '3px 5px' : '5px 7px',
                         verticalAlign: 'middle',
                         lineHeight: isCompact ? '1.2' : '1.28',
                         whiteSpace: 'pre-wrap',
+                        fontSize: isCompact ? '7.5px' : '8.8px',
                       }}
                     >
-                      {entry.calificacion ? `${entry.calificacion}. ` : ''}
+                      {entry.calificacion
+                        ? `${entry.calificacion}${key === 'otras' ? ' (Educación Religiosa) - ' : '. '}`
+                        : key === 'otras'
+                          ? '(Educación Religiosa) - '
+                          : ''}
                       {entry.descripcion}
                     </td>
                   </tr>

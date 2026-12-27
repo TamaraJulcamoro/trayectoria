@@ -130,6 +130,8 @@ export const AREA_ACHIEVEMENT_TEMPLATES: Partial<Record<LearningAreaKey, string>
     'Ha mejorado su equilibrio, coordinación y orientación espacial; reconoce la importancia de la actividad física para su salud.',
   educacionReligiosa:
     'Valora la amistad en su entorno y construye su identidad a partir de relatos cercanos y valores básicos. Identifica hechos y relatos bíblicos donde se muestra el amor y la alianza de Dios con su pueblo, así como el ejemplo de Jesús. Agradece mediante la oración (como el Padre Nuestro), comprende el perdón como expresión de amor, Cuida y respeta la vida y reconoce a la Iglesia como comunidad de ayuda.',
+  otras:
+    'Valora la amistad en su entorno y construye su identidad a partir de relatos cercanos y valores básicos. Identifica hechos y relatos bíblicos donde se muestra el amor y la alianza de Dios con su pueblo, así como el ejemplo de Jesús. Agradece mediante la oración (como el Padre Nuestro), comprende el perdón como expresión de amor, cuida y respeta la vida y reconoce a la Iglesia como comunidad de ayuda.',
   ingles:
     'Se comunica oralmente en inglés: Reconoce y emplea vocabulario básico y expresiones cotidianas breves en saludos, colores, números y objetos del aula.\nLee y escribe textos breves: Identifica palabras clave e imágenes asociadas en textos sencillos.',
 };
