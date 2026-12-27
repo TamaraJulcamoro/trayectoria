@@ -188,12 +188,11 @@ export default function App() {
       activeAreas.forEach((key) => {
         const area = LEARNING_AREAS.find((item) => item.key === key);
         if (!area) return;
+        const optionIndex = key === 'cienciaTecnologia' ? 1 : 0;
         const description =
-          key === 'personalSocial'
-            ? AREA_ACHIEVEMENT_OPTIONS.personalSocial?.[0] || AREA_ACHIEVEMENT_TEMPLATES[key] || ''
-            : key === 'cienciaTecnologia'
-              ? AREA_ACHIEVEMENT_OPTIONS.cienciaTecnologia?.[1] || AREA_ACHIEVEMENT_TEMPLATES[key] || ''
-              : AREA_ACHIEVEMENT_TEMPLATES[key] || '';
+          AREA_ACHIEVEMENT_OPTIONS[key]?.[optionIndex] ||
+          AREA_ACHIEVEMENT_TEMPLATES[key] ||
+          '';
         student.aprendizaje[key] = {
           calificacion: 'A',
           descripcion: description,
