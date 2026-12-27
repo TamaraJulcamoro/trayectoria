@@ -610,7 +610,7 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
                       }}
                     >
                       {entry.calificacion
-                        ? `${entry.calificacion}${key === 'otras' ? ' (Educación Religiosa) - ' : '. '}`
+                        ? `${entry.calificacion}-${key === 'otras' ? ' (Educación Religiosa) ' : ' '}`
                         : key === 'otras'
                           ? '(Educación Religiosa) - '
                           : ''}
