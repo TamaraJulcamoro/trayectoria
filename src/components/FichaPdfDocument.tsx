@@ -246,14 +246,27 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
   const page1Footer = settings.pageNumbering === 'norma' ? 'Página 29 de 33' : 'Página 1 de 2';
   const page2Footer = settings.pageNumbering === 'norma' ? 'Página 30 de 33' : 'Página 2 de 2';
 
+  const visibleAreas = LEARNING_AREAS.filter((area) =>
+    (settings.visibleAreas ?? []).includes(area.key)
+  );
+  const areasToRender = visibleAreas.length > 0 ? visibleAreas : LEARNING_AREAS.slice(0, 7);
+
+  const totalDescChars = areasToRender.reduce(
+    (sum, a) => sum + (aprendizaje[a.key]?.descripcion?.length ?? 0),
+    0
+  );
+  const isCompact =
+    settings.densityMode === 'compact' ||
+    (settings.densityMode === 'auto' && totalDescChars > 1300);
+
   const freqLabel = (val: FrequencyOption) => val;
 
   const sheetExtraClass = withShadow ? 'shadow-xl ring-1 ring-slate-300/70' : '';
 
   const sheets = (
-    <>
+    <div className={previewScale === 1 && !withShadow ? 'student-print-block' : 'contents'}>
       {/* ==================== PAGE 1 ==================== */}
-      <section className={`ficha-sheet ${sheetExtraClass}`}>
+      <section className={`ficha-sheet ficha-sheet-fixed ficha-sheet-page1 ${sheetExtraClass}`}>
         <div>
           <OfficialHeader settings={settings} />
 
@@ -578,63 +591,109 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
         </div>
       </section>
 
-      {/* ==================== PAGE 2 ==================== */}
-      <section className={`ficha-sheet ${sheetExtraClass}`}>
+      {/* ==================== PAGE 2 (flows naturally if text is very long) ==================== */}
+      <section
+        className={`ficha-sheet ficha-sheet-flow ${sheetExtraClass}`}
+        style={isCompact ? { padding: '8.5mm 12mm 8mm 12mm' } : undefined}
+      >
         <div>
           <OfficialHeader settings={settings} />
 
           {/* IV. ESTUDIANTE Y APRENDIZAJE */}
           <div
             style={{
-              fontSize: '11.5px',
+              fontSize: isCompact ? '10.5px' : '11.5px',
               fontWeight: 700,
-              marginBottom: '6px',
-              marginTop: '6px',
+              marginBottom: isCompact ? '3px' : '6px',
+              marginTop: isCompact ? '2px' : '6px',
               paddingLeft: '14px',
             }}
           >
             IV.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ESTUDIANTE Y APRENDIZAJE
           </div>
 
-          <div style={{ fontSize: '10.3px', marginBottom: '4px', paddingLeft: '14px' }}>
+          <div
+            style={{
+              fontSize: isCompact ? '9px' : '10.3px',
+              marginBottom: isCompact ? '3px' : '4px',
+              paddingLeft: '14px',
+            }}
+          >
             Avance del estudiante en sus aprendizajes
           </div>
 
-          <table style={{ marginBottom: '18px', fontSize: '9.5px', tableLayout: 'fixed' }}>
+          <table
+            style={{
+              marginBottom: isCompact ? '8px' : '16px',
+              fontSize: isCompact ? '7.25px' : '9px',
+              tableLayout: 'fixed',
+            }}
+          >
             <thead>
               <tr>
-                <th style={{ width: '25%', padding: '4px 6px', fontWeight: 700, textAlign: 'center' }}>
+                <th
+                  style={{
+                    width: '17%',
+                    padding: isCompact ? '2.5px 4px' : '4px 6px',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    fontSize: isCompact ? '8.5px' : '9.5px',
+                  }}
+                >
                   Áreas
                 </th>
-                <th style={{ width: '75%', padding: '4px 6px', fontWeight: 700, textAlign: 'center' }}>
+                <th
+                  colSpan={2}
+                  style={{
+                    width: '83%',
+                    padding: isCompact ? '2.5px 4px' : '4px 6px',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    fontSize: isCompact ? '8.5px' : '9.5px',
+                  }}
+                >
                   Calificación y descripción de los logros obtenidos
                 </th>
               </tr>
             </thead>
             <tbody>
-              {LEARNING_AREAS.map(({ key, label }) => {
-                const entry = aprendizaje[key];
+              {areasToRender.map(({ key, label }) => {
+                const entry = aprendizaje[key] ?? { calificacion: '', descripcion: '' };
                 return (
                   <tr key={key}>
-                    <td style={{ padding: '6px 7px', fontWeight: 500, verticalAlign: 'middle' }}>
+                    <td
+                      style={{
+                        width: '17%',
+                        padding: isCompact ? '3px 5px' : '5px 7px',
+                        fontWeight: 600,
+                        verticalAlign: 'middle',
+                        fontSize: isCompact ? '8px' : '9.2px',
+                        lineHeight: '1.2',
+                      }}
+                    >
                       {label}
                     </td>
                     <td
                       style={{
-                        padding: '5px 8px',
-                        minHeight: '30px',
-                        height: '33px',
+                        width: '7%',
+                        padding: isCompact ? '3px 2px' : '5px 4px',
+                        textAlign: 'center',
                         verticalAlign: 'middle',
-                        lineHeight: '1.28',
+                        fontWeight: 700,
+                        fontSize: isCompact ? '9px' : '10.5px',
+                      }}
+                    >
+                      {entry.calificacion}
+                    </td>
+                    <td
+                      style={{
+                        width: '76%',
+                        padding: isCompact ? '3px 5px' : '5px 7px',
+                        verticalAlign: 'middle',
+                        lineHeight: isCompact ? '1.2' : '1.28',
                         whiteSpace: 'pre-wrap',
                       }}
                     >
-                      {entry.calificacion && (
-                        <strong style={{ marginRight: '5px' }}>
-                          {entry.calificacion}
-                          {entry.descripcion ? ' —' : ''}
-                        </strong>
-                      )}
                       {entry.descripcion}
                     </td>
                   </tr>
@@ -644,215 +703,252 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
           </table>
 
           {/* V. REPORTE DE ASISTENCIA Y PUNTUALIDAD */}
-          <div
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 700,
-              marginBottom: '8px',
-              paddingLeft: '14px',
-            }}
-          >
-            V.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;REPORTE DE ASISTENCIA Y PUNTUALIDAD
-          </div>
+          <div className="ficha-keep-together">
+            <div
+              style={{
+                fontSize: isCompact ? '10.5px' : '11.5px',
+                fontWeight: 700,
+                marginBottom: isCompact ? '4px' : '8px',
+                paddingLeft: '14px',
+              }}
+            >
+              V.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;REPORTE DE ASISTENCIA Y PUNTUALIDAD
+            </div>
 
-          <table style={{ marginBottom: '18px', fontSize: '9.5px', tableLayout: 'fixed' }}>
-            <thead>
-              <tr>
-                <th
-                  rowSpan={2}
-                  style={{ width: '26%', padding: '4px 5px', fontWeight: 700, textAlign: 'center', verticalAlign: 'middle' }}
-                >
-                  ÍTEMS
-                </th>
-                <th
-                  colSpan={3}
-                  style={{ width: '43%', padding: '3px 5px', fontWeight: 700, textAlign: 'center' }}
-                >
-                  Alternativas
-                </th>
-                <th
-                  rowSpan={2}
-                  style={{ width: '31%', padding: '4px 5px', fontWeight: 700, textAlign: 'center', verticalAlign: 'middle' }}
-                >
-                  Describa brevemente
-                </th>
-              </tr>
-              <tr>
-                <th style={{ width: '13%', padding: '3px 3px', fontWeight: 700, textAlign: 'center', fontSize: '9px' }}>
-                  Siempre
-                </th>
-                <th style={{ width: '16.5%', padding: '3px 3px', fontWeight: 700, textAlign: 'center', fontSize: '9px' }}>
-                  Ocasionalmente
-                </th>
-                <th style={{ width: '13.5%', padding: '3px 3px', fontWeight: 700, textAlign: 'center', fontSize: '9px' }}>
-                  Casi Nunca
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style={{ padding: '6px 6px', lineHeight: '1.25' }}>
-                  El estudiante asiste a la escuela regularmente.
-                </td>
-                <MatrixCheckCell selected={asistencia.asisteRegularmente === 'siempre'} style={settings.markStyle} />
-                <MatrixCheckCell selected={asistencia.asisteRegularmente === 'ocasionalmente'} style={settings.markStyle} />
-                <MatrixCheckCell selected={asistencia.asisteRegularmente === 'casi_nunca'} style={settings.markStyle} />
-                <td style={{ padding: '5px 6px', fontSize: '8.9px', lineHeight: '1.25', whiteSpace: 'pre-wrap' }}>
-                  {asistencia.asisteRegularmenteDesc}
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: '6px 6px', lineHeight: '1.25' }}>
-                  El estudiante llega a la escuela puntualmente.
-                </td>
-                <MatrixCheckCell selected={asistencia.llegaPuntualmente === 'siempre'} style={settings.markStyle} />
-                <MatrixCheckCell selected={asistencia.llegaPuntualmente === 'ocasionalmente'} style={settings.markStyle} />
-                <MatrixCheckCell selected={asistencia.llegaPuntualmente === 'casi_nunca'} style={settings.markStyle} />
-                <td style={{ padding: '5px 6px', fontSize: '8.9px', lineHeight: '1.25', whiteSpace: 'pre-wrap' }}>
-                  {asistencia.llegaPuntualmenteDesc}
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: '6px 6px', lineHeight: '1.25' }}>
-                  Cuando el estudiante falta o llega tarde justifica su tardanza o inasistencias.
-                </td>
-                <MatrixCheckCell selected={asistencia.justificaFaltas === 'siempre'} style={settings.markStyle} />
-                <MatrixCheckCell selected={asistencia.justificaFaltas === 'ocasionalmente'} style={settings.markStyle} />
-                <MatrixCheckCell selected={asistencia.justificaFaltas === 'casi_nunca'} style={settings.markStyle} />
-                <td style={{ padding: '5px 6px', fontSize: '8.9px', lineHeight: '1.25', whiteSpace: 'pre-wrap' }}>
-                  {asistencia.justificaFaltasDesc}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+            <table
+              style={{
+                marginBottom: isCompact ? '8px' : '16px',
+                fontSize: isCompact ? '8.5px' : '9.5px',
+                tableLayout: 'fixed',
+              }}
+            >
+              <thead>
+                <tr>
+                  <th
+                    rowSpan={2}
+                    style={{
+                      width: '26%',
+                      padding: isCompact ? '2.5px 4px' : '4px 5px',
+                      fontWeight: 700,
+                      textAlign: 'center',
+                      verticalAlign: 'middle',
+                    }}
+                  >
+                    ÍTEMS
+                  </th>
+                  <th
+                    colSpan={3}
+                    style={{
+                      width: '43%',
+                      padding: isCompact ? '2px 4px' : '3px 5px',
+                      fontWeight: 700,
+                      textAlign: 'center',
+                    }}
+                  >
+                    Alternativas
+                  </th>
+                  <th
+                    rowSpan={2}
+                    style={{
+                      width: '31%',
+                      padding: isCompact ? '2.5px 4px' : '4px 5px',
+                      fontWeight: 700,
+                      textAlign: 'center',
+                      verticalAlign: 'middle',
+                    }}
+                  >
+                    Describa brevemente
+                  </th>
+                </tr>
+                <tr>
+                  <th style={{ width: '13%', padding: '2px 3px', fontWeight: 700, textAlign: 'center', fontSize: isCompact ? '8px' : '9px' }}>
+                    Siempre
+                  </th>
+                  <th style={{ width: '16.5%', padding: '2px 3px', fontWeight: 700, textAlign: 'center', fontSize: isCompact ? '8px' : '9px' }}>
+                    Ocasionalmente
+                  </th>
+                  <th style={{ width: '13.5%', padding: '2px 3px', fontWeight: 700, textAlign: 'center', fontSize: isCompact ? '8px' : '9px' }}>
+                    Casi Nunca
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ padding: isCompact ? '3.5px 5px' : '5px 6px', lineHeight: '1.2' }}>
+                    El estudiante asiste a la escuela regularmente.
+                  </td>
+                  <MatrixCheckCell selected={asistencia.asisteRegularmente === 'siempre'} style={settings.markStyle} />
+                  <MatrixCheckCell selected={asistencia.asisteRegularmente === 'ocasionalmente'} style={settings.markStyle} />
+                  <MatrixCheckCell selected={asistencia.asisteRegularmente === 'casi_nunca'} style={settings.markStyle} />
+                  <td style={{ padding: isCompact ? '3.5px 5px' : '5px 6px', fontSize: isCompact ? '8px' : '8.8px', lineHeight: '1.2', whiteSpace: 'pre-wrap' }}>
+                    {asistencia.asisteRegularmenteDesc}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ padding: isCompact ? '3.5px 5px' : '5px 6px', lineHeight: '1.2' }}>
+                    El estudiante llega a la escuela puntualmente.
+                  </td>
+                  <MatrixCheckCell selected={asistencia.llegaPuntualmente === 'siempre'} style={settings.markStyle} />
+                  <MatrixCheckCell selected={asistencia.llegaPuntualmente === 'ocasionalmente'} style={settings.markStyle} />
+                  <MatrixCheckCell selected={asistencia.llegaPuntualmente === 'casi_nunca'} style={settings.markStyle} />
+                  <td style={{ padding: isCompact ? '3.5px 5px' : '5px 6px', fontSize: isCompact ? '8px' : '8.8px', lineHeight: '1.2', whiteSpace: 'pre-wrap' }}>
+                    {asistencia.llegaPuntualmenteDesc}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ padding: isCompact ? '3.5px 5px' : '5px 6px', lineHeight: '1.2' }}>
+                    Cuando el estudiante falta o llega tarde justifica su tardanza o inasistencias.
+                  </td>
+                  <MatrixCheckCell selected={asistencia.justificaFaltas === 'siempre'} style={settings.markStyle} />
+                  <MatrixCheckCell selected={asistencia.justificaFaltas === 'ocasionalmente'} style={settings.markStyle} />
+                  <MatrixCheckCell selected={asistencia.justificaFaltas === 'casi_nunca'} style={settings.markStyle} />
+                  <td style={{ padding: isCompact ? '3.5px 5px' : '5px 6px', fontSize: isCompact ? '8px' : '8.8px', lineHeight: '1.2', whiteSpace: 'pre-wrap' }}>
+                    {asistencia.justificaFaltasDesc}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           {/* VI. NOTA DE CONDUCTA */}
-          <div
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 700,
-              marginBottom: '8px',
-              paddingLeft: '14px',
-            }}
-          >
-            VI.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NOTA DE CONDUCTA
-          </div>
+          <div className="ficha-keep-together">
+            <div
+              style={{
+                fontSize: isCompact ? '10.5px' : '11.5px',
+                fontWeight: 700,
+                marginBottom: isCompact ? '4px' : '8px',
+                paddingLeft: '14px',
+              }}
+            >
+              VI.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NOTA DE CONDUCTA
+            </div>
 
-          <table style={{ marginBottom: '18px', fontSize: '9.5px', tableLayout: 'fixed' }}>
-            <thead>
-              <tr>
-                <th style={{ width: '20%', padding: '4px 6px', fontWeight: 700, textAlign: 'center' }}>
-                  Nota obtenida
-                </th>
-                <th style={{ width: '80%', padding: '4px 6px', fontWeight: 700, textAlign: 'center' }}>
-                  Descripción
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td
-                  style={{
-                    textAlign: 'center',
-                    verticalAlign: 'middle',
-                    fontSize: '15px',
-                    fontWeight: 700,
-                    height: '44px',
-                    padding: '6px',
-                  }}
-                >
-                  {conducta.nota}
-                </td>
-                <td
-                  style={{
-                    padding: '6px 8px',
-                    verticalAlign: 'middle',
-                    lineHeight: '1.32',
-                    whiteSpace: 'pre-wrap',
-                  }}
-                >
-                  {conducta.descripcion}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+            <table
+              style={{
+                marginBottom: isCompact ? '8px' : '16px',
+                fontSize: isCompact ? '8.5px' : '9.5px',
+                tableLayout: 'fixed',
+              }}
+            >
+              <thead>
+                <tr>
+                  <th style={{ width: '18%', padding: isCompact ? '2.5px 5px' : '4px 6px', fontWeight: 700, textAlign: 'center' }}>
+                    Nota obtenida
+                  </th>
+                  <th style={{ width: '82%', padding: isCompact ? '2.5px 5px' : '4px 6px', fontWeight: 700, textAlign: 'center' }}>
+                    Descripción
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td
+                    style={{
+                      textAlign: 'center',
+                      verticalAlign: 'middle',
+                      fontSize: isCompact ? '13px' : '15px',
+                      fontWeight: 700,
+                      height: isCompact ? '32px' : '42px',
+                      padding: '4px',
+                    }}
+                  >
+                    {conducta.nota}
+                  </td>
+                  <td
+                    style={{
+                      padding: isCompact ? '4px 6px' : '6px 8px',
+                      verticalAlign: 'middle',
+                      lineHeight: '1.26',
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {conducta.descripcion}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           {/* VII. BARRERAS Y APOYOS EDUCATIVOS */}
-          <div
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 700,
-              marginBottom: '8px',
-              paddingLeft: '14px',
-            }}
-          >
-            VII.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BARRERAS Y APOYOS EDUCATIVOS
-          </div>
-
-          <div style={{ marginBottom: '10px' }}>
-            <div style={{ fontSize: '10px', marginBottom: '3px', color: '#111' }}>
-              Barrera educativa que enfrenta el estudiante{' '}
-              <span style={{ fontStyle: 'italic' }}>(describir)</span>
-            </div>
+          <div className="ficha-keep-together">
             <div
               style={{
-                border: '0.9px solid #111111',
-                minHeight: '52px',
-                padding: '6px 8px',
-                fontSize: '9.5px',
-                lineHeight: '1.35',
-                whiteSpace: 'pre-wrap',
-                boxSizing: 'border-box',
+                fontSize: isCompact ? '10.5px' : '11.5px',
+                fontWeight: 700,
+                marginBottom: isCompact ? '4px' : '8px',
+                paddingLeft: '14px',
               }}
             >
-              {barrerasYApoyos.barrera}
+              VII.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BARRERAS Y APOYOS EDUCATIVOS
             </div>
-          </div>
 
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ fontSize: '10px', marginBottom: '3px', color: '#111' }}>
-              Apoyo educativo que requiere el estudiante{' '}
-              <span style={{ fontStyle: 'italic' }}>(describir)</span>
+            <div style={{ marginBottom: isCompact ? '6px' : '10px' }}>
+              <div style={{ fontSize: isCompact ? '9px' : '10px', marginBottom: '2px', color: '#111' }}>
+                Barrera educativa que enfrenta el estudiante{' '}
+                <span style={{ fontStyle: 'italic' }}>(describir)</span>
+              </div>
+              <div
+                style={{
+                  border: '0.9px solid #111111',
+                  minHeight: isCompact ? '28px' : '48px',
+                  padding: isCompact ? '4px 7px' : '6px 8px',
+                  fontSize: isCompact ? '8.5px' : '9.5px',
+                  lineHeight: '1.28',
+                  whiteSpace: 'pre-wrap',
+                  boxSizing: 'border-box',
+                }}
+              >
+                {barrerasYApoyos.barrera}
+              </div>
             </div>
-            <div
-              style={{
-                border: '0.9px solid #111111',
-                minHeight: '52px',
-                padding: '6px 8px',
-                fontSize: '9.5px',
-                lineHeight: '1.35',
-                whiteSpace: 'pre-wrap',
-                boxSizing: 'border-box',
-              }}
-            >
-              {barrerasYApoyos.apoyo}
+
+            <div style={{ marginBottom: isCompact ? '8px' : '14px' }}>
+              <div style={{ fontSize: isCompact ? '9px' : '10px', marginBottom: '2px', color: '#111' }}>
+                Apoyo educativo que requiere el estudiante{' '}
+                <span style={{ fontStyle: 'italic' }}>(describir)</span>
+              </div>
+              <div
+                style={{
+                  border: '0.9px solid #111111',
+                  minHeight: isCompact ? '28px' : '48px',
+                  padding: isCompact ? '4px 7px' : '6px 8px',
+                  fontSize: isCompact ? '8.5px' : '9.5px',
+                  lineHeight: '1.28',
+                  whiteSpace: 'pre-wrap',
+                  boxSizing: 'border-box',
+                }}
+              >
+                {barrerasYApoyos.apoyo}
+              </div>
             </div>
           </div>
 
           {/* VIII. RECOMENDACIONES PARA EL NUEVO GRADO */}
-          <div
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 700,
-              marginBottom: '6px',
-              paddingLeft: '14px',
-            }}
-          >
-            VIII.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RECOMENDACIONES PARA EL NUEVO GRADO
-          </div>
+          <div className="ficha-keep-together">
+            <div
+              style={{
+                fontSize: isCompact ? '10.5px' : '11.5px',
+                fontWeight: 700,
+                marginBottom: isCompact ? '3px' : '6px',
+                paddingLeft: '14px',
+              }}
+            >
+              VIII.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RECOMENDACIONES PARA EL NUEVO GRADO
+            </div>
 
-          <div
-            style={{
-              border: '0.9px solid #111111',
-              minHeight: '62px',
-              padding: '6px 8px',
-              fontSize: '9.5px',
-              lineHeight: '1.35',
-              whiteSpace: 'pre-wrap',
-              boxSizing: 'border-box',
-            }}
-          >
-            {recomendaciones}
+            <div
+              style={{
+                border: '0.9px solid #111111',
+                minHeight: isCompact ? '32px' : '56px',
+                padding: isCompact ? '4px 7px' : '6px 8px',
+                fontSize: isCompact ? '8.5px' : '9.5px',
+                lineHeight: '1.28',
+                whiteSpace: 'pre-wrap',
+                boxSizing: 'border-box',
+              }}
+            >
+              {recomendaciones}
+            </div>
           </div>
         </div>
 
@@ -862,9 +958,9 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontSize: '9.5px',
+            fontSize: '9px',
             color: '#1f2937',
-            paddingTop: '6px',
+            paddingTop: '4px',
           }}
         >
           <span style={{ fontSize: '7.5px', color: '#6b7280' }}>
@@ -873,11 +969,9 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
           <span style={{ fontWeight: 500 }}>{page2Footer}</span>
         </div>
       </section>
-    </>
+    </div>
   );
 
-  // When printing (scale === 1 and no shadow), return direct sibling <section> nodes
-  // so :last-child CSS page-break-after applies strictly to the very last page of the whole batch.
   if (previewScale === 1 && !withShadow) {
     return sheets;
   }
@@ -891,7 +985,7 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
     <div
       style={{
         width: `${Math.ceil(sheetWidthPx * previewScale)}px`,
-        height: `${Math.ceil(totalUnscaledHeight * previewScale)}px`,
+        minHeight: `${Math.ceil(totalUnscaledHeight * previewScale)}px`,
         position: 'relative',
       }}
     >
@@ -903,9 +997,7 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
           display: 'flex',
           flexDirection: 'column',
           gap: `${gapPx}px`,
-          position: 'absolute',
-          top: 0,
-          left: 0,
+          position: 'relative',
         }}
       >
         {sheets}

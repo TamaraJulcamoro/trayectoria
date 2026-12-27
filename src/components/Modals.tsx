@@ -10,8 +10,15 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { AppSettings, MarkStyle, PageNumberingMode, StudentRecord } from '../types';
-import { calculateCompletion } from '../defaults';
+import {
+  AppSettings,
+  DensityMode,
+  LearningAreaKey,
+  MarkStyle,
+  PageNumberingMode,
+  StudentRecord,
+} from '../types';
+import { LEARNING_AREAS, calculateCompletion } from '../defaults';
 import { parseBulkStudentLines } from '../storage';
 
 /* ==================== BULK ADD MODAL ==================== */
@@ -208,35 +215,87 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Estilo de marca en las tablas
+                Estilo de marca
               </label>
               <select
                 value={draft.markStyle}
                 onChange={(e) => setDraft({ ...draft, markStyle: e.target.value as MarkStyle })}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
               >
-                <option value="highlight_x">Sombreado + X (recomendado)</option>
-                <option value="x">Solo X en negrita</option>
+                <option value="x">X en negrita (oficial)</option>
+                <option value="highlight_x">Sombreado + X</option>
                 <option value="check">Check (✓)</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Numeración de páginas
+                Densidad del PDF
+              </label>
+              <select
+                value={draft.densityMode}
+                onChange={(e) => setDraft({ ...draft, densityMode: e.target.value as DensityMode })}
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
+              >
+                <option value="auto">Automática (recomendado)</option>
+                <option value="compact">Compacta (textos largos)</option>
+                <option value="normal">Normal (espaciosa)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Numeración
               </label>
               <select
                 value={draft.pageNumbering}
                 onChange={(e) =>
                   setDraft({ ...draft, pageNumbering: e.target.value as PageNumberingMode })
                 }
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
+                className="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
               >
-                <option value="ficha">Página 1 de 2 / Página 2 de 2</option>
-                <option value="norma">Página 29 de 33 / Página 30 de 33 (Norma)</option>
+                <option value="ficha">Página 1 de 2</option>
+                <option value="norma">Página 29 de 33</option>
               </select>
+            </div>
+          </div>
+
+          {/* Visible learning areas */}
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div>
+              <div className="text-xs font-semibold text-slate-800">
+                Áreas visibles en la sección IV (Aprendizaje)
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Activa o desactiva áreas según tu nivel o grado (ej: Educación Religiosa o Inglés).
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {LEARNING_AREAS.map(({ key, label }) => {
+                const active = draft.visibleAreas.includes(key);
+                const toggle = () => {
+                  const next = active
+                    ? draft.visibleAreas.filter((k) => k !== key)
+                    : [...draft.visibleAreas, key];
+                  if (next.length === 0) return;
+                  setDraft({ ...draft, visibleAreas: next });
+                };
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={toggle}
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-red-700 border-red-700 text-white'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -335,6 +394,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 interface BatchPrintModalProps {
   open: boolean;
   students: StudentRecord[];
+  visibleAreas: LearningAreaKey[];
   onClose: () => void;
   onPrintSelected: (idsInOrder: string[]) => void;
 }
@@ -342,6 +402,7 @@ interface BatchPrintModalProps {
 export const BatchPrintModal: React.FC<BatchPrintModalProps> = ({
   open,
   students,
+  visibleAreas,
   onClose,
   onPrintSelected,
 }) => {
@@ -440,7 +501,7 @@ export const BatchPrintModal: React.FC<BatchPrintModalProps> = ({
           <div className="flex-1 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
             {sorted.map((s, idx) => {
               const checked = !!selectedIds[s.id];
-              const { percent } = calculateCompletion(s);
+              const { percent } = calculateCompletion(s, visibleAreas);
               return (
                 <button
                   key={s.id}

@@ -18,6 +18,7 @@ export type LearningAreaKey =
   | 'ingles'
   | 'arte'
   | 'educacionFisica'
+  | 'educacionReligiosa'
   | 'otras';
 
 export interface LearningAreaEntry {
@@ -92,6 +93,7 @@ export interface StudentRecord {
 
 export type PageNumberingMode = 'ficha' | 'norma';
 export type MarkStyle = 'x' | 'check' | 'highlight_x';
+export type DensityMode = 'auto' | 'normal' | 'compact';
 
 export interface AppSettings {
   normaTitulo: string;
@@ -102,6 +104,8 @@ export interface AppSettings {
   institucionEducativa: string;
   pageNumbering: PageNumberingMode;
   markStyle: MarkStyle;
+  densityMode: DensityMode;
+  visibleAreas: LearningAreaKey[];
   customLogoDataUrl: string | null;
 }
 

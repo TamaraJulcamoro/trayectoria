@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  CopyCheck,
   Sparkles,
   Check,
   User,
@@ -21,13 +22,20 @@ import {
   LivesWithOption,
   StudentRecord,
 } from '../types';
-import { LEARNING_AREAS, QUICK_TEMPLATES, calculateCompletion } from '../defaults';
+import {
+  AREA_ACHIEVEMENT_TEMPLATES,
+  LEARNING_AREAS,
+  QUICK_TEMPLATES,
+  calculateCompletion,
+} from '../defaults';
 
 interface FichaEditorFormProps {
   student: StudentRecord;
   studentIndex: number;
   totalStudents: number;
+  visibleAreas: LearningAreaKey[];
   onChange: (updated: StudentRecord) => void;
+  onCopyAreasToAll: (source: StudentRecord['aprendizaje'], onlyEmpty: boolean) => void;
   onPrev: () => void;
   onNext: () => void;
 }
@@ -113,11 +121,17 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
   student,
   studentIndex,
   totalStudents,
+  visibleAreas,
   onChange,
+  onCopyAreasToAll,
   onPrev,
   onNext,
 }) => {
-  const { filled, total, percent } = calculateCompletion(student);
+  const { filled, total, percent } = calculateCompletion(student, visibleAreas);
+  const [copiedBanner, setCopiedBanner] = useState(false);
+
+  const areasToShow = LEARNING_AREAS.filter((a) => visibleAreas.includes(a.key));
+  const activeAreas = areasToShow.length > 0 ? areasToShow : LEARNING_AREAS.slice(0, 7);
 
   const patch = (updater: (prev: StudentRecord) => StudentRecord) => {
     const next = updater(student);
@@ -680,24 +694,82 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
           id="sec-4"
           className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3 scroll-mt-28"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-red-700" />
               IV. Estudiante y Aprendizaje
             </h3>
-            <span className="text-[11px] text-slate-500">Logros por área curricular</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  patch((prev) => {
+                    const nextApr = { ...prev.aprendizaje };
+                    activeAreas.forEach(({ key }) => {
+                      const tpl = AREA_ACHIEVEMENT_TEMPLATES[key];
+                      if (tpl && !nextApr[key]?.descripcion?.trim()) {
+                        nextApr[key] = { ...nextApr[key], descripcion: tpl };
+                      }
+                    });
+                    return { ...prev, aprendizaje: nextApr };
+                  });
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                title="Rellenar las áreas vacías con descripciones modelo de Primaria"
+              >
+                <Sparkles className="w-3 h-3" />
+                Llenar modelos
+              </button>
+              {totalStudents > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ok = window.confirm(
+                      '¿Copiar estas descripciones de logros a las áreas VACÍAS de los demás alumnos?\n\n(Aceptar = solo llenar donde falte texto. No borra notas ni textos ya escritos.)'
+                    );
+                    if (!ok) return;
+                    onCopyAreasToAll(student.aprendizaje, true);
+                    setCopiedBanner(true);
+                    setTimeout(() => setCopiedBanner(false), 2000);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                  title="Copiar estas descripciones a los demás alumnos sin borrar lo ya escrito"
+                >
+                  <CopyCheck className="w-3 h-3" />
+                  {copiedBanner ? '¡Copiado!' : 'Copiar a todos'}
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="space-y-2.5">
-            {LEARNING_AREAS.map(({ key, label }) => {
-              const entry = student.aprendizaje[key];
+          <p className="text-[11px] text-slate-500">
+            Puedes escribir descripciones extensas por competencia. El PDF se ajusta
+            automáticamente para que nada se corte al imprimir.
+          </p>
+
+          <div className="space-y-3">
+            {activeAreas.map(({ key, label }) => {
+              const entry = student.aprendizaje[key] ?? { calificacion: '', descripcion: '' };
+              const template = AREA_ACHIEVEMENT_TEMPLATES[key];
               return (
                 <div
                   key={key}
-                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5"
+                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-800">{label}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-800">{label}</span>
+                      {template && (
+                        <button
+                          type="button"
+                          onClick={() => setLearningArea(key, 'descripcion', template)}
+                          className="text-[10px] font-medium text-red-700 hover:underline cursor-pointer"
+                          title="Insertar descripción modelo de esta área"
+                        >
+                          Usar modelo
+                        </button>
+                      )}
+                    </div>
                     <div className="flex items-center gap-1">
                       {GRADE_OPTIONS.map((g) => {
                         const active = entry.calificacion === g;
@@ -718,12 +790,12 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
                       })}
                     </div>
                   </div>
-                  <input
-                    type="text"
+                  <textarea
+                    rows={entry.descripcion.length > 260 ? 5 : 3}
                     value={entry.descripcion}
                     onChange={(e) => setLearningArea(key, 'descripcion', e.target.value)}
                     placeholder={`Descripción de logros obtenidos en ${label}...`}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
+                    className="w-full px-2.5 py-2 text-xs leading-relaxed bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 resize-y"
                   />
                 </div>
               );

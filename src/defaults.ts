@@ -8,7 +8,18 @@ export const LEARNING_AREAS: { key: LearningAreaKey; label: string }[] = [
   { key: 'ingles', label: 'Inglés' },
   { key: 'arte', label: 'Arte' },
   { key: 'educacionFisica', label: 'Educación Física' },
+  { key: 'educacionReligiosa', label: 'Educación Religiosa' },
   { key: 'otras', label: 'Otras' },
+];
+
+export const DEFAULT_VISIBLE_AREAS: LearningAreaKey[] = [
+  'matematica',
+  'comunicacion',
+  'personalSocial',
+  'cienciaTecnologia',
+  'arte',
+  'educacionFisica',
+  'educacionReligiosa',
 ];
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -20,7 +31,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   gradoDefecto: '',
   institucionEducativa: '',
   pageNumbering: 'ficha',
-  markStyle: 'highlight_x',
+  markStyle: 'x',
+  densityMode: 'auto',
+  visibleAreas: DEFAULT_VISIBLE_AREAS,
   customLogoDataUrl: null,
 };
 
@@ -29,6 +42,20 @@ export function createId(): string {
     return crypto.randomUUID();
   }
   return `stu_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function createEmptyAprendizaje(): StudentRecord['aprendizaje'] {
+  return {
+    matematica: { calificacion: '', descripcion: '' },
+    comunicacion: { calificacion: '', descripcion: '' },
+    personalSocial: { calificacion: '', descripcion: '' },
+    cienciaTecnologia: { calificacion: '', descripcion: '' },
+    ingles: { calificacion: '', descripcion: '' },
+    arte: { calificacion: '', descripcion: '' },
+    educacionFisica: { calificacion: '', descripcion: '' },
+    educacionReligiosa: { calificacion: '', descripcion: '' },
+    otras: { calificacion: '', descripcion: '' },
+  };
 }
 
 export function createEmptyStudent(
@@ -66,16 +93,7 @@ export function createEmptyStudent(
       debilidades: '',
       relacionCompaneros: '',
     },
-    aprendizaje: {
-      matematica: { calificacion: '', descripcion: '' },
-      comunicacion: { calificacion: '', descripcion: '' },
-      personalSocial: { calificacion: '', descripcion: '' },
-      cienciaTecnologia: { calificacion: '', descripcion: '' },
-      ingles: { calificacion: '', descripcion: '' },
-      arte: { calificacion: '', descripcion: '' },
-      educacionFisica: { calificacion: '', descripcion: '' },
-      otras: { calificacion: '', descripcion: '' },
-    },
+    aprendizaje: createEmptyAprendizaje(),
     asistencia: {
       asisteRegularmente: '',
       asisteRegularmenteDesc: '',
@@ -96,6 +114,25 @@ export function createEmptyStudent(
   };
 }
 
+export const AREA_ACHIEVEMENT_TEMPLATES: Partial<Record<LearningAreaKey, string>> = {
+  matematica:
+    'Números y operaciones: Lee, escribe y ordena números naturales (de hasta dos cifras hasta 99), comprende el valor posicional y resuelve situaciones de adición y sustracción, además de nociones iniciales de doble/triple.\nRegularidad, equivalencia y cambio: Reconoce y continúa patrones sencillos y traduce relaciones numéricas cotidianas a expresiones matemáticas.\nForma, movimiento y localización: Identifica figuras y cuerpos geométricos básicos, ubica objetos en el plano y mide o compara longitudes, superficies, capacidad y tiempo usando unidades convencionales y no convencionales.\nGestión de datos e incertidumbre: Clasifica información, elabora esquemas o gráficos de barras en cuadrículas e identifica la ocurrencia de sucesos sencillos en situaciones concretas.',
+  comunicacion:
+    'Se comunica oralmente: narra experiencias, responde preguntas con claridad, mantiene el tema y usa gestos o volumen adecuado para que lo entiendan.\nLee diversos tipos de textos: lee con mayor fluidez palabras y oraciones, identifica ideas explícitas, deduce información sencilla y opina sobre el contenido de cuentos, afiches o noticias cortas.\nEscribe diversos tipos de textos: planifica según el propósito y destinatario, redacta textos breves (narrativos, descriptivos o instructivos) con ideas ordenadas.',
+  personalSocial:
+    'Construye su identidad: Reconoce y describe sus características físicas, cualidades, gustos y lo que lo hace sentirse orgulloso de sí mismo. Identifica y comparte rasgos culturales de su familia y localidad. Expresa emociones básicas y avanza en su autorregulación con apoyo del adulto y normas conjuntas.\nConvive y participa democráticamente: Cumple y respeta acuerdos y normas de convivencia en el aula. Identifica situaciones de discriminación o maltrato y usa estrategias sencillas para resolver conflictos. Participa en tareas colectivas y reconoce derechos y deberes básicos.\nConstruye interpretaciones históricas: Recoge información sobre su historia personal y hechos cotidianos del pasado mediante testimonios orales. Ordena secuencias sencillas y reconoce aportes de personas de su comunidad.\nGestiona responsablemente el espacio y el ambiente: Se orienta usando puntos de referencia en su escuela y entorno cercano. Distingue elementos naturales y sociales y reconoce problemas ambientales cotidianos, proponiendo acciones como reciclar.\nGestiona responsablemente los recursos económicos: Identifica ocupaciones y servicios de su localidad y usa con cuidado los recursos escolares y familiares.',
+  cienciaTecnologia:
+    'Indaga mediante métodos científicos: Formula preguntas sencillas sobre objetos o fenómenos cercanos, propone posibles respuestas o actividades, sigue pasos básicos para observar, manipular, describir y comparar ensayos, y comunica lo realizado y sus dificultades de forma oral, escrita o gráfica.\nExplica el mundo físico: Comprende y usa nociones sobre seres vivos, materia y energía, biodiversidad, Tierra y universo, y evalúa implicancias cotidianas del quehacer científico y tecnológico.\nDiseña y construye soluciones tecnológicas: Participa en la elaboración de modelos o prototipos sencillos y actividades prácticas vinculadas a su entorno (como maquetas o experimentos guiados).',
+  arte:
+    'Aprecia de manera crítica manifestaciones artístico-culturales: Identifica elementos visuales y sonoros básicos en su entorno (puntos, líneas, formas, colores primarios y secundarios, ritmos y sonidos). Reconoce manifestaciones culturales cercanas y comenta qué le transmiten. Escucha y respeta las ideas o creaciones de sus compañeros.\nCrea proyectos desde los lenguajes artísticos: Explora materiales y técnicas sencillas: dibujo, pintura, collage, modelado, plegado y reutilización de objetos. Representa ideas, emociones o escenas cotidianas. Organiza su espacio y cuida sus materiales y tiempos de trabajo. Explica de forma simple qué hizo, cómo lo resolvió y qué cambiaría en su obra.',
+  educacionFisica:
+    'Ha mejorado su equilibrio, coordinación y orientación espacial; reconoce la importancia de la actividad física para su salud.',
+  educacionReligiosa:
+    'Valora la amistad en su entorno y construye su identidad a partir de relatos cercanos y valores básicos. Identifica hechos y relatos bíblicos donde se muestra el amor y la alianza de Dios con su pueblo, así como el ejemplo de Jesús. Agradece mediante la oración (como el Padre Nuestro), comprende el perdón como expresión de amor, cuida y respeta la vida y reconoce a la Iglesia como comunidad de ayuda.',
+  ingles:
+    'Se comunica oralmente en inglés: Reconoce y emplea vocabulario básico y expresiones cotidianas breves en saludos, colores, números y objetos del aula.\nLee y escribe textos breves: Identifica palabras clave e imágenes asociadas en textos sencillos.',
+};
+
 export function createSampleStudent(settings: AppSettings): StudentRecord {
   const now = new Date().toISOString();
   return {
@@ -106,91 +143,92 @@ export function createSampleStudent(settings: AppSettings): StudentRecord {
     datosGenerales: {
       anio: settings.anioDefecto || '2026',
       nombresApellidos: 'QUISPE FLORES, Mateo Alejandro (Ejemplo)',
-      edad: '9 años',
-      gradoCursado: '4° grado de Primaria',
-      hermanosYLugar: '2 hermanos, ocupa el 1.° lugar',
+      edad: '08 años',
+      gradoCursado: 'Segundo',
+      hermanosYLugar: 'Hijo único',
     },
     estudianteYFamilia: {
       viveCon: ['madre', 'padre'],
-      viveConObs: 'Vive con ambos padres y su hermana menor.',
+      viveConObs: '',
       participaActividades: 'siempre',
-      participaActividadesObs: 'Asiste puntualmente a reuniones y jornadas.',
+      participaActividadesObs: '',
       comunicacionFluida: 'siempre',
-      comunicacionFluidaObs: 'Responde oportunamente por cuaderno de control y WhatsApp.',
+      comunicacionFluidaObs: '',
       situacionFamiliarAfecta: 'no_afectado',
-      situacionFamiliarAfectaObs: 'Entorno familiar estable y afectuoso.',
+      situacionFamiliarAfectaObs: '',
       apoyoEspecifico: 'siempre',
-      apoyoEspecificoObs: 'Acompañan diariamente en la lectura y tareas.',
+      apoyoEspecificoObs: '',
     },
     estudiante: {
       fortalezas:
-        'Estudiante participativo, curioso y solidario. Destaca en el trabajo colaborativo, razonamiento matemático y actividades artísticas.',
+        'Realiza las actividades propuestas de manera oportuna, respeta los acuerdos, es responsable, participativo, muestra interés por las actividades académicas, se motiva con actividades prácticas y vivenciales.',
       debilidades:
-        'En ocasiones se apresura al redactar textos extensos y requiere recordar la revisión de ortografía y puntuación antes de entregar.',
+        'Se distrae con facilidad; en ocasiones es necesario repetir las indicaciones para comprender completamente.',
       relacionCompaneros:
-        'Mantiene una relación respetuosa y cordial con sus compañeros en el aula y en los recreos; promueve la integración durante los juegos grupales.',
+        'Es comunicativo, sociable y muy juguetón con sus compañeros en el aula y en los recreos.',
     },
     aprendizaje: {
       matematica: {
-        calificacion: 'AD',
-        descripcion: 'Resuelve problemas de cantidad y regularidad aplicando diversas estrategias.',
+        calificacion: 'A',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.matematica || '',
       },
       comunicacion: {
         calificacion: 'A',
-        descripcion: 'Comprende textos narrativos e informativos; produce textos coherentes.',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.comunicacion || '',
       },
       personalSocial: {
         calificacion: 'A',
-        descripcion: 'Convive democráticamente y cumple los acuerdos establecidos en el aula.',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.personalSocial || '',
       },
       cienciaTecnologia: {
         calificacion: 'A',
-        descripcion: 'Indaga mediante preguntas y registra observaciones con apoyo de esquemas.',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.cienciaTecnologia || '',
       },
-      ingles: {
-        calificacion: 'A',
-        descripcion: 'Reconoce y emplea vocabulario básico en diálogos cotidianos breves.',
-      },
+      ingles: { calificacion: '', descripcion: '' },
       arte: {
-        calificacion: 'AD',
-        descripcion: 'Se expresa con creatividad mediante técnicas gráfico-plásticas y musicales.',
+        calificacion: 'A',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.arte || '',
       },
       educacionFisica: {
         calificacion: 'A',
-        descripcion: 'Participa activamente respetando las reglas y cuidando su salud.',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.educacionFisica || '',
       },
-      otras: {
+      educacionReligiosa: {
         calificacion: 'A',
-        descripcion: 'Demuestra responsabilidad en Educación Religiosa y taller de lectura.',
+        descripcion: AREA_ACHIEVEMENT_TEMPLATES.educacionReligiosa || '',
       },
+      otras: { calificacion: '', descripcion: '' },
     },
     asistencia: {
       asisteRegularmente: 'siempre',
-      asisteRegularmenteDesc: 'Asistencia continua durante todo el año escolar.',
+      asisteRegularmenteDesc: '',
       llegaPuntualmente: 'siempre',
-      llegaPuntualmenteDesc: 'Ingresa al aula antes del toque de campana.',
+      llegaPuntualmenteDesc: '',
       justificaFaltas: 'siempre',
-      justificaFaltasDesc: 'En sus 2 inasistencias por salud presentó constancia médica.',
+      justificaFaltasDesc: '',
     },
     conducta: {
       nota: 'A',
       descripcion:
-        'Evidencia respeto hacia docentes y compañeros, practica la escucha activa y cuida los materiales del aula.',
+        'Muestra respeto hacia sus compañeros y docentes, cumple las normas de convivencia del aula y participa con entusiasmo en las actividades grupales. Cuida sus materiales y solicita ayuda de forma adecuada.',
     },
     barrerasYApoyos: {
-      barrera: 'No se identifican barreras educativas significativas durante el periodo escolar.',
-      apoyo: 'Continuar brindando retos en matemática y acompañamiento en revisión ortográfica.',
+      barrera: 'Se distrae con facilidad.',
+      apoyo: 'Es necesario crear actividades dinámicas que despierten el interés del estudiante.',
     },
-    recomendaciones:
-      'Fortalecer el hábito de relectura y autocorrección en la producción de textos. Fomentar su liderazgo positivo en proyectos colaborativos y mantener la comunicación fluida con la familia.',
+    recomendaciones: 'Continuar con actividades prácticas y participativas que despierten el interés del estudiante.',
   };
 }
 
-export function calculateCompletion(student: StudentRecord): {
+export function calculateCompletion(
+  student: StudentRecord,
+  visibleAreas: LearningAreaKey[] = DEFAULT_VISIBLE_AREAS
+): {
   filled: number;
   total: number;
   percent: number;
 } {
+  const areaKeys = visibleAreas.length > 0 ? visibleAreas : DEFAULT_VISIBLE_AREAS;
   const checks: boolean[] = [
     student.datosGenerales.nombresApellidos.trim().length > 0,
     student.datosGenerales.edad.trim().length > 0,
@@ -204,11 +242,10 @@ export function calculateCompletion(student: StudentRecord): {
     student.estudiante.fortalezas.trim().length > 0,
     student.estudiante.debilidades.trim().length > 0,
     student.estudiante.relacionCompaneros.trim().length > 0,
-    ...LEARNING_AREAS.slice(0, 7).map(
-      (area) =>
-        student.aprendizaje[area.key].calificacion !== '' ||
-        student.aprendizaje[area.key].descripcion.trim().length > 0
-    ),
+    ...areaKeys.map((key) => {
+      const entry = student.aprendizaje[key];
+      return !!entry && (entry.calificacion !== '' || entry.descripcion.trim().length > 0);
+    }),
     student.asistencia.asisteRegularmente !== '',
     student.asistencia.llegaPuntualmente !== '',
     student.asistencia.justificaFaltas !== '',
@@ -224,38 +261,38 @@ export function calculateCompletion(student: StudentRecord): {
 
 export const QUICK_TEMPLATES = {
   fortalezas: [
+    'Realiza las actividades propuestas de manera oportuna, respeta los acuerdos, es responsable, participativo, muestra interés por las actividades académicas y se motiva con actividades prácticas y vivenciales.',
     'Participa activamente en clase, muestra interés por aprender y trabaja con entusiasmo en equipo.',
-    'Estudiante responsable, perseverante y organizado con sus útiles y tareas escolares.',
     'Destaca por su creatividad, buena expresión oral y disposición para ayudar a sus compañeros.',
   ],
   debilidades: [
+    'Se distrae con facilidad; es necesario repetir las indicaciones en varias oportunidades para comprender.',
     'Necesita reforzar la atención sostenida durante las explicaciones y organizar mejor su tiempo.',
-    'Requiere fortalecer la seguridad al participar en público y revisar sus trabajos antes de entregarlos.',
     'Presenta dificultad puntual en comprensión lectora inferencial y resolución de problemas de dos etapas.',
   ],
   relacionCompaneros: [
+    'Es comunicativo, sociable y muy juguetón con sus compañeros en el aula y en los recreos.',
     'Mantiene una relación cordial, respetuosa y solidaria con sus compañeros en el aula y los recreos.',
     'Se integra adecuadamente en los grupos de trabajo; en ocasiones requiere orientación para resolver desacuerdos.',
-    'Es un estudiante tranquilo que se lleva bien con su grupo cercano; se sugiere fomentar mayor integración grupal.',
   ],
   conductaDesc: [
+    'Muestra respeto hacia sus compañeros y docentes, cumple las normas de convivencia del aula y participa con entusiasmo en las actividades grupales. Cuida sus materiales y solicita ayuda de forma adecuada.',
     'Respeta las normas de convivencia, trata con amabilidad a sus compañeros y obedece las indicaciones docentes.',
-    'Muestra buena conducta en general; requiere recordatorios ocasionales para mantener el silencio en actividades individuales.',
-    'Demuestra responsabilidad, honestidad y empatía dentro y fuera del aula.',
+    'Muestra buena conducta en general; requiere recordatorios ocasionales para mantener la concentración.',
   ],
   barrera: [
+    'Se distrae con facilidad.',
     'No se identifican barreras educativas significativas durante el año escolar.',
     'Barrera metodológica: requiere apoyos visuales, consignas breves y mayor tiempo en actividades escritas.',
-    'Barrera socioemocional/familiar: inasistencias ocasionales o limitado acompañamiento en casa.',
   ],
   apoyo: [
+    'Es necesario crear actividades dinámicas que despierten el interés del estudiante.',
     'Continuar con acompañamiento regular en aula y comunicación constante con la familia.',
     'Brindar retroalimentación personalizada, esquemas visuales y actividades graduadas según su ritmo.',
-    'Implementar refuerzo escolar en lectura comprensiva y cálculo básico, junto con seguimiento familiar.',
   ],
   recomendaciones: [
+    'Continuar con actividades que despierten el interés del estudiante.',
     'Mantener el hábito de lectura diaria en casa y reforzar las áreas donde requiera mayor práctica.',
     'Promover estrategias de autonomía, organización de tareas y participación oral en el nuevo grado.',
-    'Realizar seguimiento cercano a su asistencia y puntualidad, manteniendo reuniones periódicas con la familia.',
   ],
 };

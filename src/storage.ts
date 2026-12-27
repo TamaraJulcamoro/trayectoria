@@ -1,15 +1,37 @@
 import { AppSettings, BackupPayload, StudentRecord } from './types';
-import { DEFAULT_SETTINGS, createSampleStudent } from './defaults';
+import {
+  DEFAULT_SETTINGS,
+  createEmptyAprendizaje,
+  createSampleStudent,
+} from './defaults';
 
 const STORAGE_KEY_STUDENTS = 'minedu_anexo3_students_v1';
 const STORAGE_KEY_SETTINGS = 'minedu_anexo3_settings_v1';
+
+function normalizeStudent(raw: StudentRecord, fallbackOrder: number): StudentRecord {
+  return {
+    ...raw,
+    orderNumber: typeof raw.orderNumber === 'number' ? raw.orderNumber : fallbackOrder,
+    aprendizaje: {
+      ...createEmptyAprendizaje(),
+      ...(raw.aprendizaje ?? {}),
+    },
+  };
+}
 
 export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      visibleAreas:
+        Array.isArray(parsed.visibleAreas) && parsed.visibleAreas.length > 0
+          ? parsed.visibleAreas
+          : DEFAULT_SETTINGS.visibleAreas,
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -31,10 +53,7 @@ export function loadStudents(settings: AppSettings): StudentRecord[] {
     }
     const parsed = JSON.parse(raw) as StudentRecord[];
     if (!Array.isArray(parsed)) return [createSampleStudent(settings)];
-    return parsed.map((s, idx) => ({
-      ...s,
-      orderNumber: typeof s.orderNumber === 'number' ? s.orderNumber : idx + 1,
-    }));
+    return parsed.map((s, idx) => normalizeStudent(s, idx + 1));
   } catch {
     return [createSampleStudent(settings)];
   }
@@ -75,8 +94,15 @@ export function parseBackupJson(text: string): BackupPayload {
   return {
     version: data.version ?? 1,
     exportedAt: data.exportedAt ?? new Date().toISOString(),
-    settings: { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) },
-    students: data.students,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...(data.settings ?? {}),
+      visibleAreas:
+        Array.isArray(data.settings?.visibleAreas) && data.settings.visibleAreas.length > 0
+          ? data.settings.visibleAreas
+          : DEFAULT_SETTINGS.visibleAreas,
+    },
+    students: data.students.map((s, idx) => normalizeStudent(s, idx + 1)),
   };
 }
 

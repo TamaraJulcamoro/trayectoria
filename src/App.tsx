@@ -180,6 +180,33 @@ export default function App() {
     );
   };
 
+  const handleCopyAreasToAll = (
+    sourceAprendizaje: StudentRecord['aprendizaje'],
+    onlyEmpty: boolean
+  ) => {
+    setStudents((prev) =>
+      prev.map((s) => {
+        if (s.id === selectedId) return s;
+        const nextApr = { ...s.aprendizaje };
+        (Object.keys(sourceAprendizaje) as (keyof StudentRecord['aprendizaje'])[]).forEach(
+          (key) => {
+            const srcDesc = sourceAprendizaje[key]?.descripcion ?? '';
+            if (!srcDesc.trim()) return;
+            const currentEntry = nextApr[key] ?? { calificacion: '', descripcion: '' };
+            if (!onlyEmpty || !currentEntry.descripcion.trim()) {
+              nextApr[key] = { ...currentEntry, descripcion: srcDesc };
+            }
+          }
+        );
+        return {
+          ...s,
+          aprendizaje: nextApr,
+          updatedAt: new Date().toISOString(),
+        };
+      })
+    );
+  };
+
   const triggerPrint = (ids: string[]) => {
     if (ids.length === 0) return;
     setPrintIds(ids);
@@ -400,6 +427,7 @@ export default function App() {
             <div className="w-64 sm:w-72 shrink-0 h-full overflow-hidden">
               <StudentListSidebar
                 students={orderedStudents}
+                visibleAreas={settings.visibleAreas}
                 selectedId={selectedId}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
@@ -463,7 +491,9 @@ export default function App() {
                       student={selectedStudent}
                       studentIndex={selectedIndex}
                       totalStudents={orderedStudents.length}
+                      visibleAreas={settings.visibleAreas}
                       onChange={handleUpdateStudent}
+                      onCopyAreasToAll={handleCopyAreasToAll}
                       onPrev={() => {
                         if (selectedIndex > 0) {
                           setSelectedId(orderedStudents[selectedIndex - 1].id);
@@ -562,6 +592,7 @@ export default function App() {
       <BatchPrintModal
         open={batchPrintOpen}
         students={orderedStudents}
+        visibleAreas={settings.visibleAreas}
         onClose={() => setBatchPrintOpen(false)}
         onPrintSelected={triggerPrint}
       />

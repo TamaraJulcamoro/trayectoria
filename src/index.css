@@ -10,19 +10,27 @@
 .ficha-sheet {
   width: 210mm;
   min-height: 297mm;
-  height: 297mm;
   background: #ffffff;
   color: #111111;
   box-sizing: border-box;
-  padding: 13mm 15mm 12mm 15mm;
+  padding: 11mm 13mm 10mm 13mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
   position: relative;
-  overflow: hidden;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+
+.ficha-sheet-fixed {
+  height: 297mm;
+  overflow: hidden;
+}
+
+.ficha-sheet-flow {
+  height: auto;
+  overflow: visible;
 }
 
 .ficha-sheet table {
@@ -67,19 +75,41 @@
     padding: 0 !important;
   }
 
+  .student-print-block {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .student-print-block:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
   .ficha-sheet {
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
-    page-break-after: always;
-    break-after: page;
-    page-break-inside: avoid;
-    break-inside: avoid;
   }
 
-  .ficha-sheet:last-child {
-    page-break-after: auto;
-    break-after: auto;
+  .ficha-sheet-page1 {
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ficha-sheet-flow {
+    min-height: 297mm;
+  }
+
+  .ficha-sheet-flow tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ficha-keep-together {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

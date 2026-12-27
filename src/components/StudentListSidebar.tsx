@@ -10,11 +10,12 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { StudentRecord } from '../types';
+import { LearningAreaKey, StudentRecord } from '../types';
 import { calculateCompletion } from '../defaults';
 
 interface StudentListSidebarProps {
   students: StudentRecord[];
+  visibleAreas: LearningAreaKey[];
   selectedId: string | null;
   searchQuery: string;
   onSearchChange: (q: string) => void;
@@ -29,6 +30,7 @@ interface StudentListSidebarProps {
 
 export const StudentListSidebar: React.FC<StudentListSidebarProps> = ({
   students,
+  visibleAreas,
   selectedId,
   searchQuery,
   onSearchChange,
@@ -54,7 +56,10 @@ export const StudentListSidebar: React.FC<StudentListSidebarProps> = ({
   const avgPercent =
     students.length > 0
       ? Math.round(
-          students.reduce((sum, s) => sum + calculateCompletion(s).percent, 0) / students.length
+          students.reduce(
+            (sum, s) => sum + calculateCompletion(s, visibleAreas).percent,
+            0
+          ) / students.length
         )
       : 0;
 
@@ -130,7 +135,7 @@ export const StudentListSidebar: React.FC<StudentListSidebarProps> = ({
         ) : (
           filtered.map((student) => {
             const isSelected = student.id === selectedId;
-            const { percent } = calculateCompletion(student);
+            const { percent } = calculateCompletion(student, visibleAreas);
             const fullIdx = ordered.findIndex((s) => s.id === student.id);
             const displayName = student.datosGenerales.nombresApellidos.trim() || 'Sin nombre';
 
