@@ -136,6 +136,54 @@ export const AREA_ACHIEVEMENT_TEMPLATES: Partial<Record<LearningAreaKey, string>
     'Se comunica oralmente en inglés: Reconoce y emplea vocabulario básico y expresiones cotidianas breves en saludos, colores, números y objetos del aula.\nLee y escribe textos breves: Identifica palabras clave e imágenes asociadas en textos sencillos.',
 };
 
+export const AREA_ACHIEVEMENT_OPTIONS: Partial<Record<LearningAreaKey, string[]>> = {
+  matematica: [
+    'Resuelve problemas de números, operaciones y cálculo con números naturales de hasta dos cifras. Comprende el valor posicional y aplica estrategias de adición y sustracción.',
+    'Reconoce patrones, figuras y cuerpos geométricos, ubica objetos en el plano y compara longitudes, superficies, capacidades y tiempos usando unidades convencionales y no convencionales.',
+    'Lee, escribe y ordena números naturales hasta 99; resuelve situaciones aditivas y comprende nociones iniciales de doble y triple. Interpreta datos sencillos y continúa patrones.',
+  ],
+  comunicacion: [
+    'Se expresa oralmente con claridad, narra experiencias y mantiene el tema. Lee palabras y oraciones con mayor fluidez y comprende información explícita de cuentos y textos cortos.',
+    'Participa en conversaciones, responde preguntas y opina sobre textos. Identifica ideas principales y deduce información sencilla en cuentos, afiches y noticias.',
+    'Planifica textos según su propósito y destinatario y redacta textos breves narrativos, descriptivos o instructivos con ideas ordenadas.',
+  ],
+  personalSocial: [
+    'Reconoce sus características, cualidades y gustos; expresa emociones y participa respetando acuerdos de convivencia y normas del aula.',
+    'Identifica rasgos culturales de su familia y comunidad, cumple responsabilidades, resuelve conflictos con apoyo y participa en tareas colectivas.',
+    'Ordena hechos de su historia personal y local, se orienta en su entorno, reconoce problemas ambientales y propone acciones de cuidado.',
+  ],
+  cienciaTecnologia: [
+    'Formula preguntas sobre fenómenos cercanos, propone respuestas y realiza observaciones y comparaciones sencillas siguiendo pasos básicos.',
+    'Comprende nociones sobre seres vivos, materia, energía, biodiversidad y Tierra, y describe sus relaciones con situaciones cotidianas.',
+    'Participa en actividades prácticas y elabora modelos o prototipos sencillos relacionados con su entorno.',
+  ],
+  ingles: [
+    'Reconoce y utiliza vocabulario básico y expresiones sencillas de saludos, colores, números y objetos del aula.',
+    'Comprende mensajes breves relacionados con situaciones cotidianas y responde oralmente con palabras o frases sencillas.',
+    'Identifica palabras clave e imágenes en textos breves y representa vocabulario básico mediante dibujos o palabras.',
+  ],
+  arte: [
+    'Explora líneas, formas, colores y sonidos, reconoce manifestaciones culturales cercanas y aprecia las creaciones de sus compañeros.',
+    'Crea dibujos, pinturas, collages o modelados representando emociones, personajes o escenas cotidianas.',
+    'Organiza sus materiales y tiempos, explica cómo realizó su trabajo y propone cambios para mejorar sus proyectos.',
+  ],
+  educacionFisica: [
+    'Mejora su equilibrio, coordinación y orientación espacial en actividades motrices variadas.',
+    'Participa con entusiasmo en juegos y ejercicios, respeta las reglas y colabora con sus compañeros.',
+    'Reconoce la importancia de la actividad física para su salud y realiza movimientos con mayor seguridad y control.',
+  ],
+  educacionReligiosa: [
+    'Reconoce el amor y la alianza de Dios en relatos bíblicos y valora el ejemplo de Jesús en su vida cotidiana.',
+    'Expresa su amistad y agradecimiento mediante la oración, comprende el perdón y participa con respeto en actividades comunitarias.',
+    'Cuida y respeta la vida y reconoce a la Iglesia como una comunidad que ayuda y acompaña.',
+  ],
+  otras: [
+    'Valora la amistad y construye su identidad a partir de relatos cercanos y valores básicos.',
+    'Reconoce el amor y la alianza de Dios en relatos bíblicos y el ejemplo de Jesús.',
+    'Agradece mediante la oración, comprende el perdón, cuida la vida y reconoce a la Iglesia como comunidad de ayuda.',
+  ],
+};
+
 export function createSampleStudent(settings: AppSettings): StudentRecord {
   const now = new Date().toISOString();
   return {

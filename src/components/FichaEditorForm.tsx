@@ -24,6 +24,7 @@ import {
 } from '../types';
 import {
   AREA_ACHIEVEMENT_TEMPLATES,
+  AREA_ACHIEVEMENT_OPTIONS,
   LEARNING_AREAS,
   QUICK_TEMPLATES,
   calculateCompletion,
@@ -751,6 +752,7 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
             {activeAreas.map(({ key, label }) => {
               const entry = student.aprendizaje[key] ?? { calificacion: '', descripcion: '' };
               const template = AREA_ACHIEVEMENT_TEMPLATES[key];
+              const alternatives = AREA_ACHIEVEMENT_OPTIONS[key] ?? [];
               return (
                 <div
                   key={key}
@@ -790,6 +792,27 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
                       })}
                     </div>
                   </div>
+                  {alternatives.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-semibold text-slate-500">
+                        Alternativas de descripción:
+                      </div>
+                      <div className="grid gap-1.5">
+                        {alternatives.map((option, index) => (
+                          <button
+                            type="button"
+                            key={`${key}-option-${index}`}
+                            onClick={() => setLearningArea(key, 'descripcion', option)}
+                            className="text-left text-[11px] leading-relaxed px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50 transition-colors cursor-pointer"
+                            title="Usar esta alternativa en la descripción"
+                          >
+                            <span className="font-bold text-red-700 mr-1">Opción {index + 1}:</span>
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <textarea
                     rows={entry.descripcion.length > 260 ? 5 : 3}
                     value={entry.descripcion}
