@@ -105,6 +105,50 @@ export default function App() {
 
   const handleBulkAdd = (names: string[]) => {
     const startOrder = students.length + 1;
+    const randomItem = (items: string[]) => items[Math.floor(Math.random() * items.length)];
+    const fortalezas = [
+      'Participa con entusiasmo en las actividades escolares y demuestra interés por aprender.',
+      'Se relaciona con respeto, cumple los acuerdos y solicita ayuda cuando la necesita.',
+      'Es responsable, curioso y persevera ante las tareas propuestas.',
+      'Muestra disposición para trabajar en equipo y expresa sus ideas con claridad.',
+    ];
+    const debilidades = [
+      'En ocasiones requiere acompañamiento adicional para organizar sus actividades.',
+      'Necesita recordatorios frecuentes para mantener la atención en tareas prolongadas.',
+      'Puede mejorar su autonomía al realizar algunas actividades.',
+      'A veces requiere apoyo para completar instrucciones de varios pasos.',
+    ];
+    const relaciones = [
+      'Mantiene una relación respetuosa y colaborativa con sus compañeros.',
+      'Participa de manera amigable en juegos y actividades grupales.',
+      'Se integra al aula con facilidad y comparte con sus compañeros.',
+      'Se comunica cordialmente y coopera en las tareas colectivas.',
+    ];
+    const observaciones = [
+      'La familia participa en las actividades y mantiene comunicación con el docente.',
+      'La familia brinda seguimiento a las actividades y apoya el aprendizaje.',
+      'Existe colaboración de la familia en el acompañamiento escolar.',
+    ];
+    const conductas = [
+      'Cumple las normas de convivencia, respeta a sus compañeros y participa con responsabilidad.',
+      'Mantiene una conducta respetuosa y demuestra disposición para colaborar.',
+      'Se conduce con responsabilidad, escucha a los demás y acepta acuerdos del aula.',
+    ];
+    const barreras = [
+      'Se distrae ocasionalmente durante actividades prolongadas.',
+      'Requiere apoyo ocasional para seguir instrucciones de varios pasos.',
+      'Necesita reforzar la organización de sus materiales y tiempos.',
+    ];
+    const apoyos = [
+      'Se recomienda indicar las tareas por pasos y brindar seguimiento breve.',
+      'Usar actividades dinámicas y recordatorios visuales para mantener la atención.',
+      'Reforzar el trabajo autónomo con acompañamiento gradual y mensajes positivos.',
+    ];
+    const recomendaciones = [
+      'Continuar fortaleciendo la autonomía, la participación y el trabajo colaborativo.',
+      'Mantener el acompañamiento familiar y ofrecer actividades variadas que favorezcan el aprendizaje.',
+      'Promover retos acordes a sus intereses y oportunidades de colaboración con sus compañeros.',
+    ];
     const created = names.map((name, idx) => {
       const student = createEmptyStudent(startOrder + idx, settings, name);
       const activeAreas = settings.visibleAreas?.length
@@ -113,11 +157,19 @@ export default function App() {
 
       student.datosGenerales.edad = '6';
       student.datosGenerales.gradoCursado = 'Primer grado';
+      student.datosGenerales.hermanosYLugar = '-';
       student.estudianteYFamilia.viveCon = ['madre', 'padre'];
       student.estudianteYFamilia.participaActividades = 'siempre';
+      student.estudianteYFamilia.participaActividadesObs = randomItem(observaciones);
       student.estudianteYFamilia.comunicacionFluida = 'siempre';
+      student.estudianteYFamilia.comunicacionFluidaObs = randomItem(observaciones);
       student.estudianteYFamilia.situacionFamiliarAfecta = 'no_afectado';
+      student.estudianteYFamilia.situacionFamiliarAfectaObs = 'No ha sido afectado.';
       student.estudianteYFamilia.apoyoEspecifico = 'siempre';
+      student.estudianteYFamilia.apoyoEspecificoObs = randomItem(observaciones);
+      student.estudiante.fortalezas = randomItem(fortalezas);
+      student.estudiante.debilidades = randomItem(debilidades);
+      student.estudiante.relacionCompaneros = randomItem(relaciones);
       student.asistencia = {
         asisteRegularmente: 'siempre',
         asisteRegularmenteDesc: 'No presenta inasistencias.',
@@ -126,6 +178,11 @@ export default function App() {
         justificaFaltas: 'siempre',
         justificaFaltasDesc: 'No presenta tardanzas ni inasistencias que justificar.',
       };
+      student.conducta.nota = 'A';
+      student.conducta.descripcion = randomItem(conductas);
+      student.barrerasYApoyos.barrera = randomItem(barreras);
+      student.barrerasYApoyos.apoyo = randomItem(apoyos);
+      student.recomendaciones = randomItem(recomendaciones);
 
       activeAreas.forEach((key) => {
         const area = LEARNING_AREAS.find((item) => item.key === key);

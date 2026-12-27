@@ -62,8 +62,9 @@ export const BulkAddModal: React.FC<BulkAddModalProps> = ({ open, onClose, onAdd
           <p className="text-xs text-slate-600 leading-relaxed">
             Copia y pega los nombres desde tu lista de Excel o SIAGIE (un alumno por línea). Los
             números de orden iniciales se limpian automáticamente. Los nuevos alumnos se crean con
-            6 años, grado «Primer grado», madre y padre, calificación A en las áreas visibles y
-            asistencia/puntualidad sin inasistencias ni tardanzas.
+            6 años, grado «Primer grado», madre y padre, hermanos/lugar «-», calificación A en las
+            áreas visibles y asistencia/puntualidad sin inasistencias ni tardanzas. El resto de
+            campos se completa con textos variados listos para revisión e impresión.
           </p>
           <textarea
             rows={8}
