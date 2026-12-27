@@ -842,16 +842,31 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
                 label: 'El estudiante asiste a la escuela regularmente.',
                 valKey: 'asisteRegularmente',
                 descKey: 'asisteRegularmenteDesc',
+                options: [
+                  'Asiste de manera regular y mantiene una asistencia constante durante el periodo escolar.',
+                  'Asiste a la escuela con regularidad, aunque presenta algunas faltas justificadas.',
+                  'Presenta algunas dificultades de asistencia que deben ser consideradas y acompañadas.',
+                ],
               },
               {
                 label: 'El estudiante llega a la escuela puntualmente.',
                 valKey: 'llegaPuntualmente',
                 descKey: 'llegaPuntualmenteDesc',
+                options: [
+                  'Llega puntualmente a la institución educativa y cumple con el horario establecido.',
+                  'Generalmente llega puntualmente; ocasionalmente presenta retrasos justificados.',
+                  'Presenta retrasos ocasionales y requiere apoyo para mejorar su puntualidad.',
+                ],
               },
               {
                 label: 'Cuando el estudiante falta o llega tarde justifica su tardanza o inasistencias.',
                 valKey: 'justificaFaltas',
                 descKey: 'justificaFaltasDesc',
+                options: [
+                  'Justifica sus tardanzas o inasistencias mediante comunicación o documentos presentados por la familia.',
+                  'Justifica algunas tardanzas o inasistencias; se requiere reforzar la comunicación familiar.',
+                  'Ocasionalmente no comunica o presenta justificativos para sus tardanzas o inasistencias.',
+                ],
               },
             ] as const
           ).map((item, idx) => (
@@ -898,6 +913,29 @@ export const FichaEditorForm: React.FC<FichaEditorFormProps> = ({
                 placeholder="Describa brevemente (opcional)..."
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
               />
+              <div className="space-y-1">
+                <div className="text-[10px] font-semibold text-slate-500">
+                  Alternativas para describir brevemente:
+                </div>
+                <div className="grid gap-1.5">
+                  {item.options.map((option, optionIndex) => (
+                    <button
+                      type="button"
+                      key={`${item.valKey}-option-${optionIndex}`}
+                      onClick={() =>
+                        patch((p) => ({
+                          ...p,
+                          asistencia: { ...p.asistencia, [item.descKey]: option },
+                        }))
+                      }
+                      className="text-left text-[11px] leading-relaxed px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50 transition-colors cursor-pointer"
+                    >
+                      <span className="font-bold text-red-700 mr-1">Opción {optionIndex + 1}:</span>
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           ))}
         </section>
