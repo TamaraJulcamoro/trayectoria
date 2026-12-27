@@ -153,9 +153,9 @@ export const AREA_ACHIEVEMENT_OPTIONS: Partial<Record<LearningAreaKey, string[]>
     'Ordena hechos de su historia personal y local, se orienta en su entorno, reconoce problemas ambientales y propone acciones de cuidado.',
   ],
   cienciaTecnologia: [
-    'Formula preguntas sobre fenómenos cercanos, propone respuestas y realiza observaciones y comparaciones sencillas siguiendo pasos básicos.',
-    'Comprende nociones sobre seres vivos, materia, energía, biodiversidad y Tierra, y describe sus relaciones con situaciones cotidianas.',
-    'Participa en actividades prácticas y elabora modelos o prototipos sencillos relacionados con su entorno.',
+    'Formula preguntas sencillas, propone respuestas y realiza observaciones y comparaciones.',
+    'Comprende nociones sobre seres vivos, materia, energía, biodiversidad y Tierra, y las relaciona con situaciones cotidianas.',
+    'Participa en actividades prácticas y elabora modelos sencillos sobre su entorno.',
   ],
   ingles: [
     'Reconoce y utiliza vocabulario básico y expresiones sencillas de saludos, colores, números y objetos del aula.',
