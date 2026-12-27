@@ -9,40 +9,6 @@ interface FichaPdfDocumentProps {
   withShadow?: boolean;
 }
 
-const PeruEmblemSvg: React.FC = () => (
-  <svg
-    viewBox="0 0 60 66"
-    className="w-[24px] h-[27px] shrink-0"
-    aria-hidden="true"
-  >
-    {/* Wreath outer */}
-    <ellipse cx="30" cy="34" rx="26" ry="28" fill="none" stroke="#1b7a3d" strokeWidth="3.2" strokeDasharray="4 2" />
-    {/* Crown top */}
-    <ellipse cx="30" cy="8" rx="9" ry="5" fill="#1b7a3d" />
-    {/* Shield outline */}
-    <path
-      d="M14 17 H46 V36 C46 47 30 56 30 56 C30 56 14 47 14 36 Z"
-      fill="#ffffff"
-      stroke="#b8860b"
-      strokeWidth="2.2"
-    />
-    {/* Top left blue quadrant (vicuña) */}
-    <path d="M15.2 18.2 H30 V33 H15.2 Z" fill="#4696cf" />
-    <ellipse cx="22.6" cy="27.2" rx="3.2" ry="2" fill="#c79b5b" />
-    <line x1="25" y1="26" x2="26.5" y2="22" stroke="#c79b5b" strokeWidth="1.5" />
-    {/* Top right white quadrant (quina tree) */}
-    <path d="M30 18.2 H44.8 V33 H30 Z" fill="#f8fafc" />
-    <rect x="36.5" y="25" width="2" height="6" fill="#6b4423" />
-    <circle cx="37.5" cy="23.5" r="3.8" fill="#1f7a38" />
-    {/* Bottom red quadrant (cornucopia) */}
-    <path d="M15.2 33 H44.8 V36 C44.8 45.8 30 54.4 30 54.4 C30 54.4 15.2 45.8 15.2 36 Z" fill="#d91023" />
-    <path d="M23 39 Q30 35 37 42 Q32 45 25 43 Z" fill="#f4c430" />
-    {/* Side flags */}
-    <rect x="8" y="19" width="5" height="24" rx="1" fill="#d91023" />
-    <rect x="47" y="19" width="5" height="24" rx="1" fill="#d91023" />
-  </svg>
-);
-
 const OfficialHeader: React.FC<{ settings: AppSettings }> = ({ settings }) => (
   <table className="w-full" style={{ borderCollapse: 'collapse', marginBottom: '12px' }}>
     <tbody>
@@ -64,51 +30,12 @@ const OfficialHeader: React.FC<{ settings: AppSettings }> = ({ settings }) => (
               />
             </div>
           ) : (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                background: '#ffffff',
-              }}
-            >
-              <PeruEmblemSvg />
-              <div style={{ display: 'flex', flex: 1, height: '30px', minWidth: 0 }}>
-                <div
-                  style={{
-                    backgroundColor: '#d91023',
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '10.5px',
-                    letterSpacing: '0.03em',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0 7px',
-                    flexShrink: 0,
-                  }}
-                >
-                  PERÚ
-                </div>
-                <div
-                  style={{
-                    backgroundColor: '#6d6e71',
-                    color: '#ffffff',
-                    fontSize: '8px',
-                    lineHeight: '1.15',
-                    fontWeight: 600,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    padding: '0 7px',
-                    flex: 1,
-                    borderLeft: '1.5px solid #ffffff',
-                  }}
-                >
-                  <span>Ministerio</span>
-                  <span>de Educación</span>
-                </div>
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img
+                src="/image1.png"
+                alt="Perú - Ministerio de Educación"
+                style={{ width: '100%', maxHeight: '42px', objectFit: 'contain' }}
+              />
             </div>
           )}
         </td>

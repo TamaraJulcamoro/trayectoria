@@ -17,9 +17,10 @@ export const DEFAULT_VISIBLE_AREAS: LearningAreaKey[] = [
   'comunicacion',
   'personalSocial',
   'cienciaTecnologia',
+  'ingles',
   'arte',
   'educacionFisica',
-  'educacionReligiosa',
+  'otras',
 ];
 
 export const DEFAULT_SETTINGS: AppSettings = {
