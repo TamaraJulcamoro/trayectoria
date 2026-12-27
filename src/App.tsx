@@ -14,7 +14,12 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { AppSettings, StudentRecord } from './types';
-import { createEmptyStudent } from './defaults';
+import {
+  AREA_ACHIEVEMENT_TEMPLATES,
+  createEmptyStudent,
+  DEFAULT_VISIBLE_AREAS,
+  LEARNING_AREAS,
+} from './defaults';
 import {
   exportBackupJson,
   loadSettings,
@@ -100,9 +105,39 @@ export default function App() {
 
   const handleBulkAdd = (names: string[]) => {
     const startOrder = students.length + 1;
-    const created = names.map((name, idx) =>
-      createEmptyStudent(startOrder + idx, settings, name)
-    );
+    const created = names.map((name, idx) => {
+      const student = createEmptyStudent(startOrder + idx, settings, name);
+      const activeAreas = settings.visibleAreas?.length
+        ? settings.visibleAreas
+        : DEFAULT_VISIBLE_AREAS;
+
+      student.datosGenerales.edad = '6';
+      student.datosGenerales.gradoCursado = 'Primer grado';
+      student.estudianteYFamilia.viveCon = ['madre', 'padre'];
+      student.estudianteYFamilia.participaActividades = 'siempre';
+      student.estudianteYFamilia.comunicacionFluida = 'siempre';
+      student.estudianteYFamilia.situacionFamiliarAfecta = 'no_afectado';
+      student.estudianteYFamilia.apoyoEspecifico = 'siempre';
+      student.asistencia = {
+        asisteRegularmente: 'siempre',
+        asisteRegularmenteDesc: 'No presenta inasistencias.',
+        llegaPuntualmente: 'siempre',
+        llegaPuntualmenteDesc: 'No presenta tardanzas.',
+        justificaFaltas: 'siempre',
+        justificaFaltasDesc: 'No presenta tardanzas ni inasistencias que justificar.',
+      };
+
+      activeAreas.forEach((key) => {
+        const area = LEARNING_AREAS.find((item) => item.key === key);
+        if (!area) return;
+        student.aprendizaje[key] = {
+          calificacion: 'A',
+          descripcion: AREA_ACHIEVEMENT_TEMPLATES[key] || '',
+        };
+      });
+
+      return student;
+    });
     setStudents((prev) => [...prev, ...created]);
     if (created[0]) setSelectedId(created[0].id);
   };
