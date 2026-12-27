@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AppSettings, StudentRecord } from './types';
 import {
+  AREA_ACHIEVEMENT_OPTIONS,
   AREA_ACHIEVEMENT_TEMPLATES,
   createEmptyStudent,
   DEFAULT_VISIBLE_AREAS,
@@ -187,9 +188,13 @@ export default function App() {
       activeAreas.forEach((key) => {
         const area = LEARNING_AREAS.find((item) => item.key === key);
         if (!area) return;
+        const description =
+          key === 'personalSocial'
+            ? AREA_ACHIEVEMENT_OPTIONS.personalSocial?.[0] || AREA_ACHIEVEMENT_TEMPLATES[key] || ''
+            : AREA_ACHIEVEMENT_TEMPLATES[key] || '';
         student.aprendizaje[key] = {
           calificacion: 'A',
-          descripcion: AREA_ACHIEVEMENT_TEMPLATES[key] || '',
+          descripcion: description,
         };
       });
 
