@@ -643,7 +643,6 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
                   Áreas
                 </th>
                 <th
-                  colSpan={2}
                   style={{
                     width: '83%',
                     padding: isCompact ? '2.5px 4px' : '4px 6px',
@@ -675,25 +674,14 @@ export const FichaPdfDocument: React.FC<FichaPdfDocumentProps> = ({
                     </td>
                     <td
                       style={{
-                        width: '7%',
-                        padding: isCompact ? '3px 2px' : '5px 4px',
-                        textAlign: 'center',
-                        verticalAlign: 'middle',
-                        fontWeight: 700,
-                        fontSize: isCompact ? '9px' : '10.5px',
-                      }}
-                    >
-                      {entry.calificacion}
-                    </td>
-                    <td
-                      style={{
-                        width: '76%',
+                        width: '83%',
                         padding: isCompact ? '3px 5px' : '5px 7px',
                         verticalAlign: 'middle',
                         lineHeight: isCompact ? '1.2' : '1.28',
                         whiteSpace: 'pre-wrap',
                       }}
                     >
+                      {entry.calificacion ? `${entry.calificacion}. ` : ''}
                       {entry.descripcion}
                     </td>
                   </tr>
